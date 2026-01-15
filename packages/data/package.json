@@ -1,0 +1,23 @@
+{
+  "name": "@repo/data",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./embeddings": "./src/embeddings.ts",
+    "./files": "./src/files.ts"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@repo/supabase": "workspace:*",
+    "@supabase/supabase-js": "^2.45.6"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "typescript": "^5.7.2"
+  }
+}
