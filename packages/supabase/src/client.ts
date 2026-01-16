@@ -9,5 +9,3 @@ if (!supabase_url || !supabase_anon_key) {
 }
 
 export const supabase = createClient<Database>(supabase_url, supabase_anon_key)
-
-export const getSupabaseClient = () => supabase

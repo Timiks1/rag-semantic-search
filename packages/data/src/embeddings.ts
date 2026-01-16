@@ -1,44 +1,4 @@
 import { supabase } from "@repo/supabase/client";
-import type {
-  EmbeddingInsert,
-  EmbeddingRow,
-  MatchEmbeddingsResult,
-} from "@repo/supabase/types";
-
-export const createEmbedding = async (embedding: EmbeddingInsert) => {
-  const { data, error } = await supabase
-    .from("embeddings")
-    .insert(embedding as never)
-    .select()
-    .single();
-
-  if (error) throw error;
-
-  return data;
-};
-
-export const createEmbeddings = async (embeddings: EmbeddingInsert[]) => {
-  const { data, error } = await supabase
-    .from("embeddings")
-    .insert(embeddings as never[])
-    .select();
-
-  if (error) throw error;
-
-  return data;
-};
-
-export const getEmbedding = async (id: number) => {
-  const { data, error } = await supabase
-    .from("embeddings")
-    .select()
-    .eq("id", id)
-    .single();
-
-  if (error) throw error;
-
-  return data;
-};
 
 export const getEmbeddings = async (filter?: {
   project_id?: string;
@@ -47,39 +7,33 @@ export const getEmbeddings = async (filter?: {
   file_name?: string;
   file_id?: string;
 }) => {
-  let query = supabase.from("embeddings").select();
+  const baseQuery = supabase.from("embeddings").select();
 
-  if (filter?.project_id) {
-    query = query.eq("project_id", filter.project_id);
-  }
+  const queryWithProjectId = filter?.project_id
+    ? baseQuery.eq("project_id", filter.project_id)
+    : baseQuery;
 
-  if (filter?.resource) {
-    query = query.eq("resource", filter.resource);
-  }
+  const queryWithResource = filter?.resource
+    ? queryWithProjectId.eq("resource", filter.resource)
+    : queryWithProjectId;
 
-  if (filter?.resource_id) {
-    query = query.eq("resource_id", filter.resource_id);
-  }
+  const queryWithResourceId = filter?.resource_id
+    ? queryWithResource.eq("resource_id", filter.resource_id)
+    : queryWithResource;
 
-  if (filter?.file_name) {
-    query = query.eq("file_name", filter.file_name);
-  }
+  const queryWithFileName = filter?.file_name
+    ? queryWithResourceId.eq("file_name", filter.file_name)
+    : queryWithResourceId;
 
-  if (filter?.file_id) {
-    query = query.eq("file_id", filter.file_id);
-  }
+  const finalQuery = filter?.file_id
+    ? queryWithFileName.eq("file_id", filter.file_id)
+    : queryWithFileName;
 
-  const { data, error } = await query;
+  const { data, error } = await finalQuery;
 
   if (error) throw error;
 
   return data;
-};
-
-export const deleteEmbedding = async (id: number) => {
-  const { error } = await supabase.from("embeddings").delete().eq("id", id);
-
-  if (error) throw error;
 };
 
 export const deleteEmbeddings = async (filter: {
@@ -88,49 +42,29 @@ export const deleteEmbeddings = async (filter: {
   file_name?: string;
   project_id?: string;
 }) => {
-  let query = supabase.from("embeddings").delete();
+  const baseQuery = supabase.from("embeddings").delete();
 
-  if (filter.resource) {
-    query = query.eq("resource", filter.resource);
-  }
+  const queryWithResource = filter.resource
+    ? baseQuery.eq("resource", filter.resource)
+    : baseQuery;
 
-  if (filter.resource_id) {
-    if (Array.isArray(filter.resource_id)) {
-      query = query.in("resource_id", filter.resource_id);
-    } else {
-      query = query.eq("resource_id", filter.resource_id);
-    }
-  }
+  const queryWithResourceId = filter.resource_id
+    ? Array.isArray(filter.resource_id)
+      ? queryWithResource.in("resource_id", filter.resource_id)
+      : queryWithResource.eq("resource_id", filter.resource_id)
+    : queryWithResource;
 
-  if (filter.file_name) {
-    query = query.eq("file_name", filter.file_name);
-  }
+  const queryWithFileName = filter.file_name
+    ? queryWithResourceId.eq("file_name", filter.file_name)
+    : queryWithResourceId;
 
-  if (filter.project_id) {
-    query = query.eq("project_id", filter.project_id);
-  }
+  const finalQuery = filter.project_id
+    ? queryWithFileName.eq("project_id", filter.project_id)
+    : queryWithFileName;
 
-  const { error } = await query;
+  const { error } = await finalQuery;
 
   if (error) throw error;
-};
-
-export const matchEmbeddings = async (params: {
-  query_embedding: number[];
-  match_count?: number;
-  filter?: Record<string, unknown>;
-}) => {
-  const { query_embedding, match_count = 5, filter = {} } = params;
-
-  const { data, error } = await supabase.rpc("match_embeddings", {
-    query_embedding,
-    match_count,
-    filter,
-  } as never);
-
-  if (error) throw error;
-
-  return data as MatchEmbeddingsResult[];
 };
 
 export const hybridSearch = async (params: {

@@ -1,5 +1,5 @@
 import { createEmbeddingModel } from "./createEmbeddingModel";
-import { matchEmbeddings, hybridSearch } from "@repo/data/embeddings";
+import { hybridSearch } from "@repo/data/embeddings";
 import { expandContextWindow } from "./expandContext";
 
 export interface SearchParams {
