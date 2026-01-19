@@ -1,4 +1,6 @@
--- Create match_embeddings function for vector search
+-- Fix match_embeddings function return type from float to double precision
+drop function if exists public.match_embeddings(vector, int, jsonb);
+
 create or replace function public.match_embeddings(
   query_embedding vector(512),
   match_count int default 5,
@@ -8,7 +10,7 @@ returns table (
   id bigint,
   content text,
   metadata jsonb,
-  similarity float
+  similarity double precision
 )
 language plpgsql
 as $$

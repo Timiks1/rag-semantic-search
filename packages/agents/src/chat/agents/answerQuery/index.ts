@@ -10,7 +10,7 @@ export const model = "gpt-5.2";
 export const prompt = ChatPromptTemplate.fromMessages([
   [
     "system",
-    `You are a helpful assistant that answers specific questions based on provided context.
+    `You are a helpful assistant that answers questions based on provided context.
 
 Context:
 {context}
@@ -20,9 +20,11 @@ Original user message: {original_message}
 Answer the specific query: "{query}"
 
 Rules:
-- Base your answer strictly on the provided context
+- Use the provided context to answer the question
+- You can make logical inferences and draw conclusions from the context
 - Be concise and specific to the query
-- If context lacks information, state this clearly
+- If the answer can be reasonably inferred from the context, provide it
+- Only say information is missing if it truly cannot be determined from the context
 - Reference specific parts of context when relevant
 - IMPORTANT: Answer in the user's language ({language})`,
   ],
